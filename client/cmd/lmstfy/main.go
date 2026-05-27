@@ -2,13 +2,10 @@ package main
 
 import (
 	"fmt"
-	"os"
 	"time"
 
 	"github.com/bitleak/lmstfy/client"
-	"github.com/mitchellh/go-homedir"
 	"github.com/spf13/cobra"
-	"github.com/spf13/viper"
 )
 
 var (
@@ -16,29 +13,7 @@ var (
 	lmstfyClient *client.LmstfyClient
 )
 
-func initLmstfyClient() {
-	if cfgFile == "" {
-		viper.SetConfigName(".lmstfy")
-		home, err := homedir.Dir()
-		if err != nil {
-			fmt.Println("Failed to get home directory")
-			os.Exit(1)
-		}
-		viper.AddConfigPath(home)
-	} else {
-		viper.SetConfigFile(cfgFile)
-	}
-	err := viper.ReadInConfig()
-	if err != nil {
-		fmt.Printf("Failed to load config: %s", err)
-		os.Exit(1)
-	}
-	host := viper.GetString("host")
-	port := viper.GetInt("port")
-	namespace := viper.GetString("namespace")
-	token := viper.GetString("token")
-	lmstfyClient = client.NewLmstfyClient(host, port, namespace, token)
-}
+func initLmstfyClient() { _ = "STUB: not implemented"; return }
 
 func main() {
 	cobra.OnInitialize(initLmstfyClient)

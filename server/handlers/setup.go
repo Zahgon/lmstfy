@@ -1,7 +1,6 @@
 package handlers
 
 import (
-	"strconv"
 	"sync"
 
 	"github.com/bitleak/lmstfy/config"
@@ -20,25 +19,8 @@ var (
 	DefaultTimeout string
 )
 
-func Setup(l *logrus.Logger) {
-	setupOnce.Do(func() {
-		_logger = l
-		setupMetrics()
-	})
-}
+func Setup(l *logrus.Logger) { _ = "STUB: not implemented"; return }
 
-func GetHTTPLogger(c *gin.Context) *logrus.Entry {
-	reqID := c.GetString("req_id")
-	if reqID == "" {
-		return logrus.NewEntry(_logger)
-	}
-	return _logger.WithField("req_id", reqID)
-}
+func GetHTTPLogger(c *gin.Context) *logrus.Entry { _ = "STUB: not implemented"; return nil }
 
-func SetupParamDefaults(conf *config.Config) {
-	DefaultTTL = strconv.Itoa(conf.TTLSecond)
-	DefaultDelay = strconv.Itoa(conf.DelaySecond)
-	DefaultTries = strconv.Itoa(conf.TriesNum)
-	DefaultTTR = strconv.Itoa(conf.TTRSecond)
-	DefaultTimeout = strconv.Itoa(conf.TimeoutSecond)
-}
+func SetupParamDefaults(conf *config.Config) { _ = "STUB: not implemented"; return }

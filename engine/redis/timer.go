@@ -1,10 +1,7 @@
 package redis
 
 import (
-	"encoding/binary"
 	"time"
-
-	"github.com/go-redis/redis/v8"
 )
 
 const (
@@ -56,99 +53,34 @@ type Timer struct {
 
 // NewTimer return an instance of delay queue
 func NewTimer(name string, redis *RedisInstance, interval time.Duration) (*Timer, error) {
-	timer := &Timer{
-		name:     name,
-		redis:    redis,
-		interval: interval,
-		shutdown: make(chan struct{}),
-	}
-
-	// Preload the lua scripts
-	sha, err := redis.Conn.ScriptLoad(dummyCtx, luaPumpQueueScript).Result()
-	if err != nil {
-		logger.WithField("err", err).Error("Failed to preload lua script in timer")
-		return nil, err
-	}
-	timer.pumpSHA = sha
-
-	go timer.tick()
-	return timer, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
-func (t *Timer) Name() string {
-	return t.name
-}
+// Preload the lua scripts
+
+func (t *Timer) Name() string { _ = "STUB: not implemented"; return "" }
 
 func (t *Timer) Add(namespace, queue, jobID string, delaySecond uint32, tries uint16) error {
-	metrics.timerAddJobs.WithLabelValues(t.redis.Name).Inc()
-	timestamp := time.Now().Unix() + int64(delaySecond)
-
-	// struct-pack the data in the format `Hc0Hc0HHc0`:
-	//   {namespace len}{namespace}{queue len}{queue}{tries}{jobID len}{jobID}
-	// length are 2-byte uint16 in little-endian
-	namespaceLen := len(namespace)
-	queueLen := len(queue)
-	jobIDLen := len(jobID)
-	buf := make([]byte, 2+namespaceLen+2+queueLen+2+2+jobIDLen)
-	binary.LittleEndian.PutUint16(buf[0:], uint16(namespaceLen))
-	copy(buf[2:], namespace)
-	binary.LittleEndian.PutUint16(buf[2+namespaceLen:], uint16(queueLen))
-	copy(buf[2+namespaceLen+2:], queue)
-	binary.LittleEndian.PutUint16(buf[2+namespaceLen+2+queueLen:], uint16(tries))
-	binary.LittleEndian.PutUint16(buf[2+namespaceLen+2+queueLen+2:], uint16(jobIDLen))
-	copy(buf[2+namespaceLen+2+queueLen+2+2:], jobID)
-
-	return t.redis.Conn.ZAdd(dummyCtx, t.Name(), &redis.Z{Score: float64(timestamp), Member: buf}).Err()
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// struct-pack the data in the format `Hc0Hc0HHc0`:
+//   {namespace len}{namespace}{queue len}{queue}{tries}{jobID len}{jobID}
+// length are 2-byte uint16 in little-endian
 
 // Tick pump all due jobs to the target queue
-func (t *Timer) tick() {
-	tick := time.NewTicker(t.interval)
-	for {
-		select {
-		case now := <-tick.C:
-			currentSecond := now.Unix()
-			t.pump(currentSecond)
-		case <-t.shutdown:
-			return
-		}
-	}
-}
+func (t *Timer) tick() { _ = "STUB: not implemented"; return }
 
-func (t *Timer) pump(currentSecond int64) {
-	for {
-		val, err := t.redis.Conn.EvalSha(dummyCtx, t.pumpSHA, []string{t.Name(), QueuePrefix, PoolPrefix, DeadLetterPrefix}, currentSecond, BatchSize).Result()
-		if err != nil {
-			if isLuaScriptGone(err) { // when redis restart, the script needs to be uploaded again
-				sha, err := t.redis.Conn.ScriptLoad(dummyCtx, luaPumpQueueScript).Result()
-				if err != nil {
-					logger.WithField("err", err).Error("Failed to reload script")
-					time.Sleep(time.Second)
-					return
-				}
-				t.pumpSHA = sha
-			}
-			logger.WithField("err", err).Error("Failed to pump")
-			time.Sleep(time.Second)
-			return
-		}
-		n, _ := val.(int64)
-		logger.WithField("count", n).Debug("Due jobs")
-		metrics.timerDueJobs.WithLabelValues(t.redis.Name).Add(float64(n))
-		if n == BatchSize {
-			// There might have more expired jobs to pump
-			metrics.timerFullBatches.WithLabelValues(t.redis.Name).Inc()
-			time.Sleep(10 * time.Millisecond) // Hurry up! accelerate pumping the due jobs
-			continue
-		}
-		return
-	}
-}
+func (t *Timer) pump(currentSecond int64) { _ = "STUB: not implemented"; return }
 
-func (t *Timer) Shutdown() {
-	close(t.shutdown)
-}
+// when redis restart, the script needs to be uploaded again
 
-func (t *Timer) Size() (size int64, err error) {
-	return t.redis.Conn.ZCard(dummyCtx, t.name).Result()
-}
+// There might have more expired jobs to pump
+
+// Hurry up! accelerate pumping the due jobs
+
+func (t *Timer) Shutdown() { _ = "STUB: not implemented"; return }
+
+func (t *Timer) Size() (size int64, err error) { _ = "STUB: not implemented"; return 0, nil }

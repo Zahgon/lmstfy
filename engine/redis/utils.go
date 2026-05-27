@@ -1,15 +1,7 @@
 package redis
 
-import "strings"
+func join(args ...string) string { _ = "STUB: not implemented"; return "" }
 
-func join(args ...string) string {
-	return strings.Join(args, "/")
-}
+func splits(n int, s string) []string { _ = "STUB: not implemented"; return nil }
 
-func splits(n int, s string) []string {
-	return strings.SplitN(s, "/", n)
-}
-
-func isLuaScriptGone(err error) bool {
-	return strings.HasPrefix(err.Error(), "NOSCRIPT")
-}
+func isLuaScriptGone(err error) bool { _ = "STUB: not implemented"; return false }
